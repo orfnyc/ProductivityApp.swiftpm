@@ -38,39 +38,33 @@ class Goals
     }
 }
 
-struct FocusedGoalIndex: Identifiable {
-    let id = UUID()
-    let value: Int
-}
-
 struct ContentView: View
 {
     @State private var goals = Goals()
     @State private var showAddGoal: Bool = false
-    @State private var focusedGoalIndex:  FocusedGoalIndex? = nil
-    //@State private var focusedGoalIndex: Int? = nil
-    //@State private var focusedGoalView: Bool = false
+    @State private var focusedGoal: Goal? = nil
+    
     var body: some View
     {
         NavigationStack
         {
             List
             {
-                ForEach(goals.items.indices, id: \.self)
-                { index in
+                ForEach($goals.items, id: \.id)
+                { $goal in
                     HStack
                     {
-                        Text("\(goals.items[index].name): \(goals.items[index].current)/\(goals.items[index].total)")
+                        Text("\(goal.name): \(goal.current)/\(goal.total)")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                     .swipeActions(edge: .leading, allowsFullSwipe: false)
                     {
-                        if (goals.items[index].current > 0)
+                        if (goal.current > 0)
                         {
                             Button
                             {
-                                goals.items[index].current -= 1
+                                goal.current -= 1
                             }
                         label:
                             {
@@ -83,7 +77,7 @@ struct ContentView: View
                     {
                         Button
                         {
-                            goals.items[index].current += 1
+                            goal.current += 1
                         }
                     label:
                         {
@@ -93,9 +87,7 @@ struct ContentView: View
                     }
                     .onTapGesture
                     {
-                        focusedGoalIndex = FocusedGoalIndex(value: index)
-                        //focusedGoalIndex = index
-                        //focusedGoalView = true
+                        focusedGoal = goal
                     }
                     .foregroundStyle(.primary)
                 }
@@ -113,9 +105,9 @@ struct ContentView: View
         {
             AddGoal(goals: goals)
         }
-        .sheet(item: $focusedGoalIndex)
+        .sheet(item: $focusedGoal)
         { focused in
-            FocusedGoal(goals: goals, index: focused.value)
+            FocusedGoal(goals: goals, goal: focused)
                 .presentationDetents([.medium, .large])
         }
     }

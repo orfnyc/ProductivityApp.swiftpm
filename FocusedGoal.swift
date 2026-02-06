@@ -11,7 +11,7 @@ struct FocusedGoal: View
 {
     @Environment(\.dismiss) var dismiss
     var goals: Goals
-    var index: Int
+    var goal: Goal
     
     @State private var name: String = ""
     @State private var total: Int = 0
@@ -19,11 +19,9 @@ struct FocusedGoal: View
     
     func initGoal()
     {
-        let goal = goals.items[index]
         name = goal.name
         total = goal.total
         current = goal.current
-        
     }
     
     var body: some View
@@ -39,13 +37,13 @@ struct FocusedGoal: View
                     ProgressView(value: total == 0 ? 0 : Double(current) / Double(total))
                         .progressViewStyle(.linear)
                     Text("\(current)/\(total)")
+                    Text("\(goal.id)")
                 }
                 Spacer()
                 Button("Delete this goal", role: .destructive)
                 {
                     dismiss()
-                    goals.items.remove(at: index)
-                    
+                    goals.items.removeAll { $0.id == goal.id }
                 }
             }
             .padding(.horizontal, 20)
@@ -69,5 +67,5 @@ struct FocusedGoal: View
 
 #Preview
 {
-    FocusedGoal(goals: Goals(), index: 0)
+    FocusedGoal(goals: Goals(), goal: Goal(name: "test", current: 0, total: 0))
 }
